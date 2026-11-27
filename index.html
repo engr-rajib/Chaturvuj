@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>চতুর্ভূজ | অ্যাডমিন ড্যাশবোর্ড</title>
+  <meta name="description" content="চতুর্ভূজ ফার্নিচার — অ্যাডমিন ড্যাশবোর্ড" />
+
+  <!-- Apply saved theme before paint to avoid a flash -->
+  <script>
+    try {
+      var t = localStorage.getItem('choturjuj-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="প্রধান মেনু">
+      <div class="brand">
+        <div class="brand-logo"><i class="fa-solid fa-couch"></i></div>
+        <div class="brand-text">
+          <span class="brand-name">চতুর্ভূজ</span>
+          <span class="brand-tag">রেডিমেড ফার্নিচার</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <span class="nav-label">প্রধান মেনু</span>
+        <a href="#dashboard" class="nav-link" data-target="dashboard" title="ড্যাশবোর্ড">
+          <i class="fa-solid fa-gauge-high"></i><span>ড্যাশবোর্ড</span>
+        </a>
+        <a href="#orders" class="nav-link" data-target="orders" title="অর্ডারসমূহ">
+          <i class="fa-solid fa-cart-shopping"></i><span>অর্ডারসমূহ</span>
+          <em class="nav-badge warn" id="navPendingBadge">০</em>
+        </a>
+        <a href="#top-products" class="nav-link" data-target="top-products" title="শীর্ষ পণ্যসমূহ">
+          <i class="fa-solid fa-ranking-star"></i><span>শীর্ষ পণ্যসমূহ</span>
+        </a>
+        <a href="#customers" class="nav-link" data-target="customers" title="গ্রাহক তালিকা">
+          <i class="fa-solid fa-users"></i><span>গ্রাহক তালিকা</span>
+        </a>
+        <a href="#grs" class="nav-link" data-target="grs" title="গ্রাহক অভিযোগ ও মতামত">
+          <i class="fa-solid fa-comments"></i><span>অভিযোগ ও মতামত</span>
+          <em class="nav-badge info" id="navGrsBadge">০</em>
+        </a>
+
+        <span class="nav-label">পরিচালনা</span>
+        <a href="#stock" class="nav-link" data-target="stock" title="মজুদ পরিস্থিতি">
+          <i class="fa-solid fa-warehouse"></i><span>মজুদ পরিস্থিতি</span>
+          <em class="nav-badge danger" id="navStockBadge">০</em>
+        </a>
+        <a href="#finance" class="nav-link" data-target="finance" title="আর্থিক হিসাব">
+          <i class="fa-solid fa-sack-dollar"></i><span>আর্থিক হিসাব</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="branch-card">
+          <div class="branch-card-head"><i class="fa-solid fa-location-dot"></i><span>সক্রিয় শাখা</span></div>
+          <ul class="branch-list">
+            <li><span class="dot" style="--c:#2563eb"></span>ঢাকা <small>প্রধান কার্যালয়</small></li>
+            <li><span class="dot" style="--c:#10b981"></span>চট্টগ্রাম</li>
+            <li><span class="dot" style="--c:#f59e0b"></span>রাজশাহী</li>
+            <li><span class="dot" style="--c:#ef4444"></span>সিলেট</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button class="icon-btn" id="menuToggle" aria-label="মেনু খুলুন/বন্ধ করুন"><i class="fa-solid fa-bars"></i></button>
+
+        <div class="search" role="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="globalSearch" placeholder="অর্ডার, গ্রাহক, পণ্য, শাখা খুঁজুন..." autocomplete="off" aria-label="গ্লোবাল সার্চ" />
+          <kbd>/</kbd>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="live-toggle on" id="liveToggle" title="লাইভ অর্ডার সিমুলেশন চালু/বন্ধ"><span class="pulse"></span><span>লাইভ</span></button>
+          <button class="icon-btn" id="accentBtn" title="থিমের রং বদলান"><i class="fa-solid fa-palette"></i></button>
+          <button class="icon-btn" id="paletteBtn" title="কমান্ড মেনু (Ctrl + K)"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+          <!-- Notifications -->
+          <div class="notif-wrap">
+            <button class="icon-btn" id="notifBtn" aria-label="নোটিফিকেশন" aria-expanded="false">
+              <i class="fa-regular fa-bell"></i>
+              <span class="badge-count" id="notifCount">০</span>
+            </button>
+            <div class="dropdown notif-dropdown" id="notifDropdown" role="menu">
+              <div class="dropdown-head">
+                <div>
+                  <strong>নোটিফিকেশন</strong>
+                  <small id="notifSummary">—</small>
+                </div>
+                <button class="link-btn" id="markAllRead"><i class="fa-solid fa-check-double"></i> সব পঠিত</button>
+              </div>
+              <div class="notif-tabs" id="notifTabs">
+                <button class="active" data-ntab="all">সব</button>
+                <button data-ntab="stock">মজুদ</button>
+                <button data-ntab="new">নতুন</button>
+                <button data-ntab="pending">পেন্ডিং</button>
+              </div>
+              <div class="notif-body" id="notifBody"></div>
+            </div>
+          </div>
+
+          <!-- Dark mode -->
+          <button class="icon-btn theme-btn" id="themeToggle" aria-label="ডার্ক মোড চালু/বন্ধ">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Profile -->
+          <div class="profile">
+            <div class="avatar" aria-hidden="true">রা<span class="online"></span></div>
+            <div class="profile-info">
+              <strong>রাজীব ভট্টাচার্য</strong>
+              <span>সত্ত্বাধিকারী <em class="role-badge"><i class="fa-solid fa-shield-halved"></i> সুপার এডমিন</em></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <div class="search-banner" id="searchBanner" hidden>
+          <i class="fa-solid fa-filter"></i>
+          <span>অনুসন্ধান: <strong id="searchTerm"></strong> — সব টেবিল ফিল্টার করা হয়েছে</span>
+          <button class="link-btn" id="clearSearch">মুছে ফেলুন</button>
+        </div>
+
+        <!-- ================= DASHBOARD ================= -->
+        <section class="section" id="sec-dashboard">
+          <div class="page-head">
+            <div>
+              <h1>ড্যাশবোর্ড</h1>
+              <p class="muted" id="todayLabel">—</p>
+            </div>
+            <div class="segmented" id="timeframeTabs" role="tablist" aria-label="সময়সীমা">
+              <button data-tf="daily" class="active">দৈনিক</button>
+              <button data-tf="weekly">সাপ্তাহিক</button>
+              <button data-tf="fortnightly">পাক্ষিক</button>
+              <button data-tf="monthly">মাসিক</button>
+              <button data-tf="yearly">বার্ষিক</button>
+            </div>
+          </div>
+
+          <div class="hero" id="hero"></div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid grid-dash-1">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>বিক্রয়ের প্রবণতা</h3>
+                  <p class="muted" id="trendSub">অনলাইন বনাম অফলাইন</p>
+                </div>
+                <div class="legend-inline">
+                  <span><i style="--c:var(--primary)"></i>অনলাইন</span>
+                  <span><i style="--c:var(--success)"></i>অফলাইন</span>
+                </div>
+              </div>
+              <div class="chart-box h-300"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>অফিসভিত্তিক বিক্রয়ের শতকরা হার</h3>
+                  <p class="muted" id="branchSub">—</p>
+                </div>
+              </div>
+              <div class="chart-box h-220"><canvas id="branchChart"></canvas></div>
+              <ul class="branch-legend" id="branchLegend"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>পণ্যের চাহিদা</h3>
+                <p class="muted" id="demandSub">শীর্ষ ১০টি পণ্যের বিক্রিত পরিমাণ (পিস)</p>
+              </div>
+            </div>
+            <div class="chart-box h-320"><canvas id="demandChart"></canvas></div>
+          </div>
+
+          <div class="grid grid-dash-2">
+            <div class="card">
+              <div class="card-head">
+                <div><h3>শাখা র‍্যাংকিং</h3><p class="muted">শাখায় ক্লিক করলে সেই শাখার অর্ডার দেখাবে</p></div>
+              </div>
+              <ul class="leader" id="leaderboard"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div><h3>লাইভ কার্যকলাপ</h3><p class="muted">অর্ডার, ডেলিভারি, অভিযোগ ও মজুদের রিয়েল-টাইম আপডেট</p></div>
+                <span class="live-dot"><i></i>লাইভ</span>
+              </div>
+              <ul class="feed" id="feedList"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>আজকের পণ্যভিত্তিক বিক্রয় ও পেন্ডিং ডেলিভারি</h3>
+                <p class="muted">অনলাইন ও অফলাইন বিক্রয়ের সারসংক্ষেপ</p>
+              </div>
+              <span class="count-pill" id="todayCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>পণ্যের নাম</th>
+                    <th class="num">অনলাইন (পিস)</th>
+                    <th class="num">অফলাইন (পিস)</th>
+                    <th class="num">মোট বিক্রি</th>
+                    <th class="num">বিক্রয়মূল্য</th>
+                    <th class="num">পেন্ডিং ডেলিভারি</th>
+                  </tr>
+                </thead>
+                <tbody id="todayBody"></tbody>
+                <tfoot id="todayFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ORDERS ================= -->
+        <section class="section" id="sec-orders">
+          <div class="page-head">
+            <div>
+              <h1>অর্ডারসমূহ</h1>
+              <p class="muted">সকল শাখার অনলাইন ও অফলাইন অর্ডার</p>
+            </div>
+            <div class="chips" id="orderFilters">
+              <button class="chip active" data-filter="all">সব <b id="oc-all">০</b></button>
+              <button class="chip chip-warn" data-filter="pending"><i class="fa-solid fa-clock"></i> পেন্ডিং <b id="oc-pending">০</b></button>
+              <button class="chip chip-success" data-filter="delivered"><i class="fa-solid fa-circle-check"></i> ডেলিভারড <b id="oc-delivered">০</b></button>
+              <button class="chip chip-danger" data-filter="cancelled"><i class="fa-solid fa-ban"></i> বাতিল <b id="oc-cancelled">০</b></button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>অর্ডার তালিকা</h3>
+              <span class="count-pill" id="orderCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-orders">
+                <thead>
+                  <tr>
+                    <th>অর্ডার নং</th>
+                    <th>তারিখ</th>
+                    <th>কাস্টমারের নাম</th>
+                    <th>আসবাবপত্রের নাম</th>
+                    <th class="num">অর্ডারকৃত সংখ্যা</th>
+                    <th class="num">মূল্য</th>
+                    <th>শাখা / মাধ্যম</th>
+                    <th>ডেলিভারি স্ট্যাটাস</th>
+                    <th class="center">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TOP PRODUCTS ================= -->
+        <section class="section" id="sec-top-products">
+          <div class="page-head">
+            <div>
+              <h1>শীর্ষ পণ্যসমূহ</h1>
+              <p class="muted">চলতি মাসের সর্বাধিক বিক্রিত আসবাবপত্র</p>
+            </div>
+            <div class="segmented" id="topSort">
+              <button data-sort="qty" class="active">পরিমাণ অনুযায়ী</button>
+              <button data-sort="revenue">মূল্য অনুযায়ী</button>
+            </div>
+          </div>
+
+          <div class="podium" id="podium"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>পূর্ণ র‍্যাংকিং</h3>
+              <span class="count-pill" id="topCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th class="center">র‍্যাংক</th>
+                    <th>পণ্যের নাম</th>
+                    <th>উৎস</th>
+                    <th class="num">একক মূল্য</th>
+                    <th class="num">বিক্রিত পরিমাণ</th>
+                    <th class="num">মোট মূল্য</th>
+                    <th>মোট বিক্রয়ে অংশ</th>
+                  </tr>
+                </thead>
+                <tbody id="topBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= CUSTOMERS ================= -->
+        <section class="section" id="sec-customers">
+          <div class="page-head">
+            <div>
+              <h1>গ্রাহক তালিকা</h1>
+              <p class="muted">নিবন্ধিত গ্রাহক ও তাদের ক্রয় ইতিহাস</p>
+            </div>
+            <div class="chips" id="customerFilters">
+              <button class="chip active" data-filter="all">সব</button>
+              <button class="chip" data-filter="general">সাধারণ</button>
+              <button class="chip" data-filter="vip">ভিআইপি</button>
+              <button class="chip" data-filter="premium">প্রিমিয়াম</button>
+            </div>
+          </div>
+
+          <div class="mini-grid" id="customerStats"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>গ্রাহকের বিবরণ</h3>
+              <span class="count-pill" id="customerCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>গ্রাহকের নাম</th>
+                    <th>ঠিকানা</th>
+                    <th>মোবাইল নম্বর</th>
+                    <th class="num">মোট অর্ডার</th>
+                    <th class="num">অর্ডারকৃত পণ্যের মোট মূল্য</th>
+                    <th>গ্রাহক স্ট্যাটাস</th>
+                  </tr>
+                </thead>
+                <tbody id="customersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= GRS ================= -->
+        <section class="section" id="sec-grs">
+          <div class="page-head">
+            <div>
+              <h1>গ্রাহক অভিযোগ ও মতামত <span class="tag">GRS</span></h1>
+              <p class="muted">অভিযোগ প্রতিকার ব্যবস্থাপনা (Grievance Redressal System)</p>
+            </div>
+            <div class="chips" id="grsFilters">
+              <button class="chip active" data-filter="all">সব</button>
+              <button class="chip chip-warn" data-filter="progress"><i class="fa-solid fa-spinner"></i> প্রক্রিয়াধীন</button>
+              <button class="chip chip-success" data-filter="resolved"><i class="fa-solid fa-check"></i> নিষ্পন্ন</button>
+            </div>
+          </div>
+
+          <div class="mini-grid" id="grsStats"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>অভিযোগ ও মতামতের তালিকা</h3>
+              <span class="count-pill" id="grsCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-grs">
+                <thead>
+                  <tr>
+                    <th>টিকিট / তারিখ</th>
+                    <th>গ্রাহক</th>
+                    <th>শাখা</th>
+                    <th>ধরন</th>
+                    <th>বিবরণ</th>
+                    <th>স্ট্যাটাস</th>
+                    <th class="center">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="grsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STOCK ================= -->
+        <section class="section" id="sec-stock">
+          <div class="page-head">
+            <div>
+              <h1>মজুদ পরিস্থিতি</h1>
+              <p class="muted">অফিসভিত্তিক মজুদ, পেন্ডিং অর্ডার ও স্বয়ংক্রিয় রিস্টক সতর্কতা</p>
+            </div>
+            <div class="chips" id="stockFilters">
+              <button class="chip active" data-filter="all">সব</button>
+              <button class="chip chip-danger" data-filter="low"><i class="fa-solid fa-triangle-exclamation"></i> কম মজুদ</button>
+              <button class="chip" data-filter="imported"><i class="fa-solid fa-ship"></i> আমদানিকৃত</button>
+              <button class="chip" data-filter="local"><i class="fa-solid fa-industry"></i> দেশীয়</button>
+            </div>
+          </div>
+
+          <div class="mini-grid" id="stockStats"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>পণ্যভিত্তিক মজুদ</h3>
+                <p class="muted">অবশিষ্ট মজুদ = মোট মজুদ − পেন্ডিং অর্ডার (স্বয়ংক্রিয় হিসাব)</p>
+              </div>
+              <div class="legend-inline">
+                <span><i style="--c:var(--warning)"></i>রিঅর্ডার সীমায়</span>
+                <span><i style="--c:var(--danger)"></i>ঘাটতি</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-stock">
+                <thead>
+                  <tr>
+                    <th rowspan="2">পণ্যের নাম</th>
+                    <th colspan="5" class="center group-head">অফিসভিত্তিক বর্তমান মজুদ</th>
+                    <th rowspan="2" class="num">বর্তমান ক্রয়মূল্য</th>
+                    <th rowspan="2" class="num">বিক্রয়মূল্য</th>
+                    <th rowspan="2" class="num">পেন্ডিং অর্ডার</th>
+                    <th rowspan="2" class="num">ডেলিভারির পর অবশিষ্ট মজুদ</th>
+                    <th rowspan="2">পুনরায় মজুদের সম্ভাব্য তারিখ</th>
+                  </tr>
+                  <tr>
+                    <th class="num sub">ঢাকা</th>
+                    <th class="num sub">চট্টগ্রাম</th>
+                    <th class="num sub">রাজশাহী</th>
+                    <th class="num sub">সিলেট</th>
+                    <th class="num sub">মোট</th>
+                  </tr>
+                </thead>
+                <tbody id="stockBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= FINANCE ================= -->
+        <section class="section" id="sec-finance">
+          <div class="page-head">
+            <div>
+              <h1>আর্থিক হিসাব</h1>
+              <p class="muted" id="financeSub">অর্থবছরের হিসাব</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-5" id="financeCards"></div>
+
+          <div class="grid grid-fin-1">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>আসবাবপত্র ক্রয়-বিক্রয়ের হিসাব</h3>
+                  <p class="muted">মাসভিত্তিক ক্রয়, বিক্রয় ও নিট মুনাফা</p>
+                </div>
+              </div>
+              <div class="chart-box h-300"><canvas id="financeChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>নিট মুনাফার তথ্য</h3>
+                  <p class="muted">চলতি বছর (এ পর্যন্ত)</p>
+                </div>
+              </div>
+              <div class="profit-breakdown" id="profitBreakdown"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>মাসিক ক্রয়-বিক্রয় ও মুনাফা বিবরণী</h3>
+              <span class="count-pill" id="monthCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>মাস</th>
+                    <th class="num">ক্রয়</th>
+                    <th class="num">বিক্রয়</th>
+                    <th class="num">মোট মুনাফা</th>
+                    <th class="num">পরিচালন ব্যয়</th>
+                    <th class="num">নিট মুনাফা</th>
+                    <th class="num">মুনাফার হার</th>
+                  </tr>
+                </thead>
+                <tbody id="monthBody"></tbody>
+                <tfoot id="monthFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>বিভিন্ন ব্যাংকে অপরিশোধিত লোন</h3>
+                <p class="muted">আমদানি এলসি ও ব্যবসায়িক ঋণ</p>
+              </div>
+              <span class="count-pill" id="loanCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ব্যাংক</th>
+                    <th>উদ্দেশ্য</th>
+                    <th class="num">মূল ঋণ</th>
+                    <th class="num">অপরিশোধিত</th>
+                    <th>পরিশোধের অগ্রগতি</th>
+                    <th class="num">সুদের হার</th>
+                    <th class="num">মাসিক কিস্তি</th>
+                    <th class="num">বাকি কিস্তি</th>
+                    <th>পরবর্তী কিস্তি</th>
+                  </tr>
+                </thead>
+                <tbody id="loanBody"></tbody>
+                <tfoot id="loanFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>বিভিন্ন গ্রাহকের নিকট বকেয়া পাওনা</h3>
+                <p class="muted">প্রাপ্য হিসাব (Receivables)</p>
+              </div>
+              <span class="count-pill" id="dueCount">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>গ্রাহক / প্রতিষ্ঠান</th>
+                    <th>ইনভয়েস নং</th>
+                    <th>শাখা</th>
+                    <th class="num">মোট বিল</th>
+                    <th class="num">বকেয়া পাওনা</th>
+                    <th>পরিশোধের শেষ তারিখ</th>
+                    <th>স্ট্যাটাস</th>
+                  </tr>
+                </thead>
+                <tbody id="dueBody"></tbody>
+                <tfoot id="dueFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>© <span id="yearNow">২০২৬</span> চতুর্ভূজ ফার্নিচার। সর্বস্বত্ব সংরক্ষিত।</span>
+        <span>প্রধান কার্যালয়: ঢাকা · হটলাইন: ০৯৬১২-৩৪৫৬৭৮</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- GRS reply modal -->
+  <div class="modal" id="grsModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="grsModalTitle">
+      <div class="modal-head">
+        <h3 id="grsModalTitle">উত্তর দিন</h3>
+        <button class="icon-btn sm" data-close-modal aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-ticket" id="grsModalTicket"></div>
+        <label for="grsReplyText" class="field-label">আপনার উত্তর</label>
+        <textarea id="grsReplyText" rows="4" placeholder="গ্রাহকের জন্য উত্তর লিখুন..."></textarea>
+        <label class="check">
+          <input type="checkbox" id="grsResolveCheck" checked />
+          <span>উত্তর পাঠানোর পর নিষ্পন্ন হিসেবে চিহ্নিত করুন</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>বাতিল</button>
+        <button class="btn btn-primary" id="grsSendReply"><i class="fa-solid fa-paper-plane"></i> উত্তর পাঠান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail drawer -->
+  <div class="drawer-back" id="drawerBack"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div><h3 id="drawerTitle">—</h3><p class="muted" id="drawerSub"></p></div>
+      <button class="icon-btn sm" id="drawerClose" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Command palette -->
+  <div class="modal palette" id="palette" aria-hidden="true">
+    <div class="palette-card" role="dialog" aria-modal="true" aria-label="কমান্ড মেনু">
+      <div class="palette-input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" placeholder="পাতা, পণ্য, গ্রাহক বা কাজ খুঁজুন..." autocomplete="off" /><kbd>Esc</kbd></div>
+      <div class="palette-list" id="paletteList"></div>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> বাছাই</span><span><kbd>Enter</kbd> চালান</span><span><kbd>Ctrl</kbd><kbd>K</kbd> খুলুন</span></div>
+    </div>
+  </div>
+
+  <!-- New order modal -->
+  <div class="modal" id="orderModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ordModalTitle">
+      <div class="modal-head"><h3 id="ordModalTitle"><i class="fa-solid fa-cart-plus" style="color:var(--primary)"></i> নতুন অর্ডার যোগ করুন</h3>
+        <button class="icon-btn sm" data-close-order aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body form-grid">
+        <div class="full"><label class="field-label" for="ordCust">গ্রাহক</label><select id="ordCust"></select></div>
+        <div class="full"><label class="field-label" for="ordProd">আসবাবপত্র</label><select id="ordProd"></select></div>
+        <div><label class="field-label" for="ordQty">সংখ্যা</label><input type="number" id="ordQty" min="1" max="99" value="1" /></div>
+        <div><label class="field-label" for="ordBranch">শাখা</label><select id="ordBranch"></select></div>
+        <div class="full"><label class="field-label">মাধ্যম</label>
+          <div class="seg-radio"><label><input type="radio" name="ordChannel" value="offline" checked /><span><i class="fa-solid fa-store"></i> অফলাইন</span></label>
+          <label><input type="radio" name="ordChannel" value="online" /><span><i class="fa-solid fa-globe"></i> অনলাইন</span></label></div></div>
+        <div class="full ord-total"><span>মোট মূল্য</span><b id="ordTotal">৳০</b><small id="ordStockHint"></small></div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost" data-close-order>বাতিল</button>
+        <button class="btn btn-primary" id="ordSubmit"><i class="fa-solid fa-check"></i> অর্ডার নিশ্চিত করুন</button></div>
+    </div>
+  </div>
+
+  <button class="fab" id="fab" title="নতুন অর্ডার" aria-label="নতুন অর্ডার"><i class="fa-solid fa-plus"></i></button>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
